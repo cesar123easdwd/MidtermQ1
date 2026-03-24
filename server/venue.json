@@ -1,0 +1,28 @@
+{
+  "halls": [
+    {
+      "name": "Aula Maria",
+      "capacity": "200",
+      "location": "Apo Pilo Building",
+      "price": "300"
+    },
+    {
+      "name": "Sacred Heart Center",
+      "capacity": "500",
+      "location": "SMU Main Campus",
+      "price": "2000"
+    },
+    {
+      "name": "Saint Therese Hall",
+      "capacity": "200",
+      "location": "JVD Building",
+      "price": "300"
+    },
+    {
+      "name": "Tonus Gym",
+      "capacity": "2000",
+      "location": "SMU Main Campus",
+      "price": "8000"
+    }
+  ]
+}

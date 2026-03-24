@@ -24,6 +24,8 @@ import {
   Add as AddIcon,
   Inbox as InboxIcon,
 } from "@mui/icons-material";
+import axios from "axios";
+import { useEffect } from "react";
 
 function Dashboard() {
   const [halls, setHalls] = useState([]);
@@ -35,13 +37,32 @@ function Dashboard() {
     location: "",
     price: "",
   });
+  const [editIndex, setEditIndex] = useState(null);
 
-  function handleOpen(hall = null) {
-    if (hall && hall.id) {
+  function fetchHalls() {
+    axios
+      .get("http://localhost:3000/readhalls")
+      .then((response) => {
+        setHalls(response.data.halls || []);
+      })
+      .catch((error) => {
+        console.error("Error fetching halls:", error);
+      });
+  }
+
+  useEffect(() => {
+    fetchHalls();
+  }, []);
+
+
+  function handleOpen(hall = null, index = null) {
+    if (hall) {
       setCurrentHall(hall);
+      setEditIndex(index);
       setIsEditing(true);
     } else {
       setCurrentHall({ name: "", capacity: "", location: "", price: "" });
+      setEditIndex(null);
       setIsEditing(false);
     }
     setOpen(true);
@@ -52,21 +73,32 @@ function Dashboard() {
     setCurrentHall({ name: "", capacity: "", location: "", price: "" });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (isEditing) {
-      setHalls(
-        halls.map((h) => (h.id === currentHall.id ? { ...currentHall } : h)),
-      );
-    } else {
-      setHalls([...halls, { ...currentHall, id: Date.now() }]);
+    try {
+      if (isEditing) {
+        await axios.put(`http://localhost:3000/updatehalls/${editIndex}`, currentHall);
+      } else {
+        await axios.post('http://localhost:3000/createhall', currentHall);
+      }
+      await fetchHalls();
+      handleClose();
+      setEditIndex(null);
+    } catch (error) {
+      console.error('Error saving hall:', error);
+      alert('Error saving hall');
     }
-    handleClose();
   }
 
-  function handleDelete(id) {
+  async function handleDelete(id) {
     if (window.confirm("Are you sure you want to delete this venue hall?")) {
-      setHalls(halls.filter((h) => h.id !== id));
+      try {
+        await axios.delete(`http://localhost:3000/deletehalls/${id}`);
+        await fetchHalls();
+      } catch (error) {
+        console.error('Error deleting hall:', error);
+        alert('Error deleting hall');
+      }
     }
   }
 
@@ -129,19 +161,19 @@ function Dashboard() {
                 </TableCell>
               </TableRow>
             ) : (
-              halls.map((hall) => (
-                <TableRow key={hall.id} hover>
+              (halls || []).map((hall, index) => (
+                <TableRow key={index} hover>
                   <TableCell>{hall.name}</TableCell>
                   <TableCell align="right">{hall.capacity}</TableCell>
                   <TableCell>{hall.location}</TableCell>
                   <TableCell align="right">{hall.price}</TableCell>
                   <TableCell align="center">
-                    <IconButton color="info" onClick={() => handleOpen(hall)}>
+                    <IconButton color="info" onClick={() => handleOpen(hall, index)}>
                       <Edit fontSize="small" />
                     </IconButton>
                     <IconButton
                       color="error"
-                      onClick={() => handleDelete(hall.id)}
+                      onClick={() => handleDelete(index)}
                     >
                       <Delete fontSize="small" />
                     </IconButton>
@@ -213,5 +245,6 @@ function Dashboard() {
     </Container>
   );
 }
+
 
 export default Dashboard;
